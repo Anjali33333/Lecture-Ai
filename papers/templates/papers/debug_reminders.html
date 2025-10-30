@@ -1,0 +1,67 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+
+<div style="padding: 40px; background: var(--bg-secondary); border-radius: 16px; margin: 40px auto; max-width: 800px;">
+  <h1 style="color: white;">🔍 Reminder Debug Page</h1>
+  
+  <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 10px; margin: 20px 0;">
+    <h3 style="color: var(--accent-red);">User Information:</h3>
+    <p style="color: white;">Username: <strong>{{ user.username }}</strong></p>
+    <p style="color: white;">Is Authenticated: <strong>{{ user.is_authenticated }}</strong></p>
+    <p style="color: white;">Is Staff: <strong>{{ user.is_staff }}</strong></p>
+  </div>
+
+  <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 10px; margin: 20px 0;">
+    <h3 style="color: var(--accent-red);">Reminder Context:</h3>
+    <p style="color: white;">due_reminders_count: <strong>{{ due_reminders_count }}</strong></p>
+    <p style="color: white;">due_reminders length: <strong>{{ due_reminders|length }}</strong></p>
+    <p style="color: white;">Condition Check (should be True for popup): 
+      <strong>{{ user.is_authenticated }} AND NOT {{ user.is_staff }} AND {{ due_reminders|length }} > 0</strong>
+    </p>
+  </div>
+
+  <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 10px; margin: 20px 0;">
+    <h3 style="color: var(--accent-red);">Due Reminders List:</h3>
+    {% if due_reminders %}
+      {% for reminder in due_reminders %}
+        <div style="background: var(--bg-primary); padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid var(--accent-red);">
+          <p style="color: white;"><strong>ID:</strong> {{ reminder.pk }}</p>
+          <p style="color: white;"><strong>Event:</strong> {{ reminder.event_name }}</p>
+          <p style="color: white;"><strong>Date:</strong> {{ reminder.event_date }}</p>
+          <p style="color: white;"><strong>Time:</strong> {{ reminder.event_time }}</p>
+          <p style="color: white;"><strong>Dismissed:</strong> {{ reminder.is_dismissed }}</p>
+          <p style="color: white;"><strong>Description:</strong> {{ reminder.description|default:"No description" }}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color: #ff6666;">❌ No due reminders found in context!</p>
+    {% endif %}
+  </div>
+
+  <div style="background: rgba(255, 0, 64, 0.1); padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid var(--accent-red);">
+    <h3 style="color: var(--accent-red);">Popup Should Appear If:</h3>
+    <ul style="color: white; line-height: 2;">
+      <li>✓ User is authenticated: <strong>{{ user.is_authenticated|yesno:"YES,NO" }}</strong></li>
+      <li>✓ User is NOT staff: <strong>{{ user.is_staff|yesno:"NO (FAIL),YES" }}</strong></li>
+      <li>✓ Has due reminders: <strong>{{ due_reminders|length|yesno:"YES,NO" }}</strong></li>
+    </ul>
+    
+    {% if user.is_authenticated and not user.is_staff and due_reminders %}
+      <p style="color: #4CAF50; font-size: 1.2rem; font-weight: bold;">✅ ALL CONDITIONS MET - POPUP SHOULD BE VISIBLE!</p>
+    {% else %}
+      <p style="color: #ff6666; font-size: 1.2rem; font-weight: bold;">❌ CONDITIONS NOT MET - NO POPUP</p>
+      {% if user.is_staff %}
+        <p style="color: #ffa500;">⚠️ User is staff - popups are disabled for admin users</p>
+      {% endif %}
+      {% if not due_reminders %}
+        <p style="color: #ffa500;">⚠️ No due reminders in context</p>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <a href="{% url 'home' %}" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: white; text-decoration: none; border-radius: 10px; margin-top: 20px;">
+    ← Back to Home
+  </a>
+</div>
+
+{% endblock %}

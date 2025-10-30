@@ -1,0 +1,364 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+
+<style>
+  .login-container {
+    max-width: 480px;
+    margin: 60px auto;
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .login-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .login-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #ff0040 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .login-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent-red);
+    background: var(--bg-secondary);
+    box-shadow: 0 0 0 4px rgba(255, 0, 64, 0.1);
+  }
+
+  /* Robot Verification Checkbox */
+  .robot-verification {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    margin: 24px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .robot-verification:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--accent-red);
+  }
+
+  .robot-verification.verified {
+    background: rgba(46, 125, 50, 0.1);
+    border-color: #4CAF50;
+  }
+
+  .robot-verification.error {
+    animation: shake 0.5s ease;
+    border-color: var(--accent-red);
+    background: rgba(255, 0, 64, 0.1);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  .custom-checkbox {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+
+  .custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 24px;
+    width: 24px;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .custom-checkbox input:checked ~ .checkmark {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-color: #4CAF50;
+  }
+
+  .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 11px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .custom-checkbox input:checked ~ .checkmark:after {
+    display: block;
+    animation: checkAnim 0.3s ease;
+  }
+
+  @keyframes checkAnim {
+    0% { transform: scale(0) rotate(45deg); }
+    100% { transform: scale(1) rotate(45deg); }
+  }
+
+  .robot-label {
+    flex: 1;
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .robot-icon {
+    font-size: 1.5rem;
+    filter: grayscale(1);
+    transition: all 0.3s ease;
+  }
+
+  .robot-verification.verified .robot-icon {
+    filter: grayscale(0);
+    animation: robotWave 0.5s ease;
+  }
+
+  @keyframes robotWave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px rgba(255, 0, 64, 0.4);
+    margin-top: 10px;
+  }
+
+  .login-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 0, 64, 0.6);
+  }
+
+  .login-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .auth-link {
+    text-align: center;
+    margin-top: 24px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .auth-link a {
+    color: var(--accent-red);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .auth-link a:hover {
+    color: var(--accent-red-light);
+    text-decoration: underline;
+  }
+
+  .error-message {
+    background: rgba(255, 0, 64, 0.1);
+    border: 1px solid rgba(255, 0, 64, 0.3);
+    color: #ffcfcf;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<div class="login-container">
+  <div class="login-card">
+    <h1 class="login-title">Welcome Back</h1>
+    <p class="login-subtitle">Sign in to continue to Lecture AI</p>
+
+    {% if messages %}
+      <div class="error-message">
+        {% for message in messages %}{{ message }}<br>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" id="loginForm">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        <div style="text-align: right; margin-top: 8px;">
+          <a href="{% url 'forgot_password' %}" style="color: var(--accent-red); font-size: 0.85rem; text-decoration: none; font-weight: 500;">
+            Forgot Password?
+          </a>
+        </div>
+      </div>
+
+      <div class="robot-verification" id="robotCheck">
+        <label class="custom-checkbox">
+          <input type="checkbox" id="notRobot" name="not_robot">
+          <span class="checkmark"></span>
+        </label>
+        <span class="robot-label">
+          <span class="robot-icon">🤖</span>
+          <span>I'm not a robot</span>
+        </span>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn" disabled>
+        Sign In
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Don't have an account? <a href="{% url 'register' %}">Sign up here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const robotCheck = document.getElementById('robotCheck');
+  const notRobotCheckbox = document.getElementById('notRobot');
+  const loginBtn = document.getElementById('loginBtn');
+
+  // Enable/disable submit button based on checkbox
+  notRobotCheckbox.addEventListener('change', function() {
+    if (this.checked) {
+      loginBtn.disabled = false;
+      robotCheck.classList.add('verified');
+      robotCheck.classList.remove('error');
+    } else {
+      loginBtn.disabled = true;
+      robotCheck.classList.remove('verified');
+    }
+  });
+
+  // Make the entire div clickable
+  robotCheck.addEventListener('click', function(e) {
+    if (e.target !== notRobotCheckbox) {
+      notRobotCheckbox.checked = !notRobotCheckbox.checked;
+      notRobotCheckbox.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Form validation
+  form.addEventListener('submit', function(e) {
+    if (!notRobotCheckbox.checked) {
+      e.preventDefault();
+      robotCheck.classList.add('error');
+      setTimeout(() => {
+        robotCheck.classList.remove('error');
+      }, 500);
+      
+      // Show alert
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'error-message';
+      errorDiv.textContent = 'Please verify that you are not a robot!';
+      form.insertBefore(errorDiv, form.firstChild);
+      
+      setTimeout(() => {
+        errorDiv.remove();
+      }, 3000);
+      
+      return false;
+    }
+  });
+
+  // Prevent form submission if checkbox is not checked
+  loginBtn.addEventListener('click', function(e) {
+    if (!notRobotCheckbox.checked) {
+      e.preventDefault();
+      robotCheck.classList.add('error');
+      setTimeout(() => {
+        robotCheck.classList.remove('error');
+      }, 500);
+    }
+  });
+</script>
+
+{% endblock %}

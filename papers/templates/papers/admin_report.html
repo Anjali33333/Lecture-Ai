@@ -1,0 +1,16 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+<main class="card">
+  <h1>Analytics Report</h1>
+  <p>Total users: {{ total_users }} | Total papers: {{ total_papers }}</p>
+  <h2>Top users by papers</h2>
+  <ol>
+    {% for u in users_by_count %}
+      <li>{{ u.user__username }} — {{ u.count }}</li>
+    {% empty %}
+      <li>No data</li>
+    {% endfor %}
+  </ol>
+  <p><a href="{% url 'admin_report_pdf' %}">Download PDF</a></p>
+</main>
+{% endblock %}

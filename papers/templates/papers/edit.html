@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Edit Paper</title>
+  <link rel="stylesheet" href="{% static 'papers/css/styles.css' %}">
+</head>
+<body>
+  {% include 'papers/navbar.html' %}
+  <main>
+    <h1>Edit Paper</h1>
+    <form method="post" action="{% url 'save' %}">
+      {% csrf_token %}
+      <textarea name="content" rows="15">{{ content }}</textarea>
+      {% if id %}<input type="hidden" name="id" value="{{ id }}">{% endif %}
+      <button type="submit">Save Final</button>
+    </form>
+  <p class="center mt-24"><a href="{% url 'home' %}">Back home</a></p>
+  </main>
+</body>
+</html>

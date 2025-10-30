@@ -1,0 +1,14 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+<main class="card">
+  <h1>Papers for {{ user.username }}</h1>
+  <p><a href="{% url 'admin_dashboard' %}">Back to dashboard</a></p>
+  <ul>
+    {% for p in papers %}
+      <li><a href="{% url 'view_paper' p.pk %}">Paper {{ p.pk }}</a> - {{ p.created_at }}</li>
+    {% empty %}
+      <li>No papers for this user.</li>
+    {% endfor %}
+  </ul>
+</main>
+{% endblock %}

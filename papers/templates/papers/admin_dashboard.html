@@ -1,0 +1,600 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+<style>
+  .reminder-section {
+    margin: 20px 0;
+    padding: 20px;
+    background: linear-gradient(180deg, #0f0f10, #121212);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  
+  .reminder-form {
+    margin: 15px 0;
+    padding: 20px;
+    background: #0b0b0b;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+  }
+  
+  .reminder-form label {
+    color: #f5f5f5;
+    font-weight: 600;
+    margin-top: 10px;
+    display: block;
+  }
+  
+  .reminder-form input, .reminder-form textarea {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    background: #0b0b0b;
+    color: #f5f5f5;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  
+  /* Enhanced date and time input styling */
+  .reminder-form input[type="date"],
+  .reminder-form input[type="time"] {
+    position: relative;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, #0f0f10, #0b0b0b);
+    border: 2px solid rgba(225,29,29,0.2);
+    color: #f5f5f5;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .reminder-form input[type="date"]:hover,
+  .reminder-form input[type="time"]:hover {
+    border-color: rgba(225,29,29,0.4);
+    background: linear-gradient(180deg, #121212, #0f0f10);
+    box-shadow: 0 4px 12px rgba(225,29,29,0.15);
+  }
+  
+  /* Date and time input icons styling */
+  .reminder-form input[type="date"]::-webkit-calendar-picker-indicator,
+  .reminder-form input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+    font-size: 1.2em;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  
+  .reminder-form input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  .reminder-form input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    background: rgba(225,29,29,0.2);
+    transform: scale(1.1);
+  }
+  
+  /* Firefox date/time input styling */
+  .reminder-form input[type="date"]::-moz-calendar-picker-indicator,
+  .reminder-form input[type="time"]::-moz-time-picker-indicator {
+    filter: invert(1);
+  }
+  
+  .reminder-form input:focus, .reminder-form textarea:focus {
+    outline: none;
+    border-color: #e11d1d;
+    box-shadow: 0 0 0 3px rgba(225,29,29,0.15);
+    background: #0f0f10;
+  }
+  
+  .reminder-form button {
+    background: linear-gradient(180deg, #e11d1d, #c51111);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 10px;
+    box-shadow: 0 6px 20px rgba(197,17,17,0.18);
+    transition: all 0.2s ease;
+  }
+  
+  .reminder-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(197,17,17,0.3);
+  }
+  
+  .reminder-list {
+    margin: 10px 0;
+  }
+  
+  .reminder-item {
+    padding: 15px;
+    margin: 10px 0;
+    background: #0b0b0b;
+    border-left: 4px solid #4CAF50;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(76,175,80,0.3);
+    transition: all 0.2s ease;
+  }
+  
+  .reminder-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(76,175,80,0.2);
+  }
+  
+  .reminder-item.due {
+    border-left-color: #ff9800;
+    border-color: rgba(255,152,0,0.3);
+    background: rgba(255,152,0,0.05);
+  }
+  
+  .reminder-item.due:hover {
+    box-shadow: 0 4px 12px rgba(255,152,0,0.3);
+  }
+  
+  .reminder-item.past {
+    border-left-color: #f44336;
+    border-color: rgba(244,67,54,0.3);
+    background: rgba(244,67,54,0.05);
+    opacity: 0.7;
+  }
+  
+  .reminder-details {
+    flex: 1;
+  }
+  
+  .reminder-time {
+    font-weight: bold;
+    color: #f5f5f5;
+    font-size: 1.1em;
+  }
+  
+  .reminder-desc {
+    color: #9a9a9a;
+    font-size: 0.9em;
+    margin-top: 5px;
+  }
+  
+  .delete-btn {
+    background: linear-gradient(180deg, #f44336, #d32f2f);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  
+  .delete-btn:hover {
+    background: linear-gradient(180deg, #d32f2f, #b71c1c);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(244,67,54,0.4);
+  }
+  
+  /* Popup Notification Styles */
+  .reminder-popup {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(255,152,0,0.4);
+    max-width: 350px;
+    z-index: 1000;
+    animation: slideIn 0.5s ease-out;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  
+  @keyframes slideIn {
+    from {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  .reminder-popup h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.2em;
+    font-weight: 700;
+  }
+  
+  .reminder-popup-close {
+    background: white;
+    color: #ff9800;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  
+  .reminder-popup-close:hover {
+    background: #f0f0f0;
+    transform: scale(1.05);
+  }
+  
+  .toggle-form-btn {
+    background: linear-gradient(135deg, #e11d1d, #c51111);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(225,29,29,0.3);
+    transition: all 0.2s ease;
+  }
+  
+  .toggle-form-btn:hover {
+    background: linear-gradient(135deg, #c51111, #a00f0f);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(225,29,29,0.4);
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  .messages {
+    margin: 10px 0;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  
+  .messages.success {
+    background: rgba(46,125,50,0.15);
+    color: #a5d6a7;
+    border: 1px solid rgba(46,125,50,0.3);
+  }
+  
+  .messages.error {
+    background: rgba(244,67,54,0.15);
+    color: #ef9a9a;
+    border: 1px solid rgba(244,67,54,0.3);
+  }
+  
+  .reminder-section h2, .reminder-section h3 {
+    color: #f5f5f5;
+    margin: 15px 0 10px 0;
+  }
+  
+  .reminder-section > p {
+    color: #9a9a9a;
+  }
+  
+  /* Date/Time input wrapper for icons */
+  .input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 1.2em;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  .reminder-form input[type="date"].with-icon,
+  .reminder-form input[type="time"].with-icon {
+    padding-left: 45px;
+  }
+</style>
+
+<main class="card">
+  <h1>{% if user.is_staff %}Admin Dashboard{% else %}My Dashboard{% endif %}</h1>
+  
+  {% if messages %}
+    {% for message in messages %}
+      <div class="messages {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  
+  {% if user.is_staff %}
+    <p style="color: #9a9a9a; font-size: 1.1em; margin-bottom: 30px;">Total users: {{ total_users }} | Total papers: {{ total_papers }}</p>
+    
+    <!-- Users List Section -->
+    <div style="background: linear-gradient(180deg, #0f0f10, #121212); padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.06);">
+      <h2 style="color: #f5f5f5; margin-bottom: 20px;">👥 Users List</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid rgba(225,29,29,0.3);">
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Username</th>
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Joined Date</th>
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Papers</th>
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Status</th>
+              <th style="padding: 12px; text-align: center; color: #e11d1d; font-weight: 700;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); {% if u.profile.banned %}opacity: 0.5;{% endif %}">
+                <td style="padding: 12px; color: #f5f5f5;">{{ u.username }}</td>
+                <td style="padding: 12px; color: #9a9a9a;">{{ u.date_joined|date:"M d, Y" }}</td>
+                <td style="padding: 12px; color: #9a9a9a;">{{ u.question_papers.count }}</td>
+                <td style="padding: 12px;">
+                  {% if u.profile.banned %}
+                    <span style="color: #f44336; font-weight: 600;">🚫 Banned</span>
+                  {% else %}
+                    <span style="color: #4CAF50; font-weight: 600;">✓ Active</span>
+                  {% endif %}
+                </td>
+                <td style="padding: 12px; text-align: center;">
+                  <a href="{% url 'admin_user_papers' u.pk %}" style="padding: 6px 12px; background: linear-gradient(180deg, #e11d1d, #c51111); color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; margin-right: 5px;">View Papers</a>
+                  <a href="{% url 'toggle_ban_user' u.pk %}" style="padding: 6px 12px; background: {% if u.profile.banned %}linear-gradient(180deg, #4CAF50, #45a049){% else %}linear-gradient(180deg, #f44336, #d32f2f){% endif %}; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em;">{% if u.profile.banned %}Unban{% else %}Ban{% endif %}</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- All Papers List Section -->
+    <div style="background: linear-gradient(180deg, #0f0f10, #121212); padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.06);">
+      <h2 style="color: #f5f5f5; margin-bottom: 20px;">📄 All Generated Papers</h2>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid rgba(225,29,29,0.3);">
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Paper ID</th>
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Teacher</th>
+              <th style="padding: 12px; text-align: left; color: #e11d1d; font-weight: 700;">Created Date</th>
+              <th style="padding: 12px; text-align: center; color: #e11d1d; font-weight: 700;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for paper in all_papers %}
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 12px; color: #f5f5f5; font-weight: 600;">#{{ paper.pk }}</td>
+                <td style="padding: 12px; color: #f5f5f5;">{{ paper.user.username }}</td>
+                <td style="padding: 12px; color: #9a9a9a;">{{ paper.created_at|date:"F d, Y - H:i" }}</td>
+                <td style="padding: 12px; text-align: center;">
+                  <a href="{% url 'view_paper' paper.pk %}" style="padding: 6px 12px; background: linear-gradient(180deg, #e11d1d, #c51111); color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; margin-right: 5px;">👁️ View</a>
+                  <a href="{% url 'download_pdf' paper.pk %}" style="padding: 6px 12px; background: linear-gradient(180deg, #4CAF50, #45a049); color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em;">📥 Download</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="padding: 40px; text-align: center; color: #9a9a9a; font-style: italic;">No papers generated yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <p style="margin-top: 20px;">
+      <a href="{% url 'admin_report' %}" style="color: #e11d1d; text-decoration: none; font-weight: 600; margin-right: 20px;">📊 View Analytics</a>
+      <a href="{% url 'admin_report_pdf' %}" style="color: #e11d1d; text-decoration: none; font-weight: 600;">📥 Download PDF Report</a>
+    </p>
+  {% else %}
+    {# Regular teacher dashboard with reminders #}
+  
+  <!-- Reminder Section -->
+  <div class="reminder-section" id="todoListSection">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h2>📋  TODO List</h2>
+      <button class="toggle-form-btn" onclick="toggleReminderForm()">+ Add New Reminder</button>
+    </div>
+    
+    <div id="reminderForm" class="reminder-form hidden">
+      <h3>Add New Event Reminder</h3>
+      <form method="post" action="{% url 'add_reminder' %}">
+        {% csrf_token %}
+        <label for="event_name">📝 Event Name *</label>
+        <input type="text" id="event_name" name="event_name" placeholder="e.g., Staff Meeting, Exam Preparation" required>
+        
+        <label for="event_date">📅 Date *</label>
+        <div class="input-with-icon">
+          <span class="input-icon">📅</span>
+          <input type="date" id="event_date" name="event_date" class="with-icon" required>
+        </div>
+        
+        <label for="event_time">🕐 Time *</label>
+        <div class="input-with-icon">
+          <span class="input-icon">🕐</span>
+          <input type="time" id="event_time" name="event_time" class="with-icon" required>
+        </div>
+        
+        <label for="description">📄 Description (Optional)</label>
+        <textarea id="description" name="description" rows="3" placeholder="Additional details about the event..."></textarea>
+        
+        <button type="submit">Save Reminder</button>
+      </form>
+      
+      <div style="background: rgba(255, 152, 0, 0.1); border: 1px solid rgba(255, 152, 0, 0.3); border-radius: 6px; padding: 10px; margin-top: 15px; font-size: 0.9rem; color: #ff9800;">
+        <strong>⏰ Auto-Delete:</strong> Reminders will be automatically deleted after their expire time passes.
+      </div>
+    </div>
+    
+    {% if due_reminders %}
+      <h3 style="color: #ff9800;">🔔 Due Now</h3>
+      <div class="reminder-list">
+        {% for reminder in due_reminders %}
+          <div class="reminder-item due">
+            <div class="reminder-details">
+              <div class="reminder-time">{{ reminder.event_name }}</div>
+              <div>📅 {{ reminder.event_date }} at {{ reminder.event_time }}</div>
+              {% if reminder.description %}
+                <div class="reminder-desc">{{ reminder.description }}</div>
+              {% endif %}
+            </div>
+            <a href="{% url 'delete_reminder' reminder.pk %}" class="delete-btn" onclick="return confirm('Delete this reminder?')">Delete</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    
+    {% if upcoming_reminders %}
+      <h3>📅 Upcoming Events</h3>
+      <div class="reminder-list">
+        {% for reminder in upcoming_reminders %}
+          <div class="reminder-item">
+            <div class="reminder-details">
+              <div class="reminder-time">{{ reminder.event_name }}</div>
+              <div>📅 {{ reminder.event_date }} at {{ reminder.event_time }}</div>
+              {% if reminder.description %}
+                <div class="reminder-desc">{{ reminder.description }}</div>
+              {% endif %}
+            </div>
+            <a href="{% url 'delete_reminder' reminder.pk %}" class="delete-btn" onclick="return confirm('Delete this reminder?')">Delete</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    
+    {% if past_reminders %}
+      <h3 style="color: #f44336;">⏰ Past Events</h3>
+      <div class="reminder-list">
+        {% for reminder in past_reminders %}
+          <div class="reminder-item past">
+            <div class="reminder-details">
+              <div class="reminder-time">{{ reminder.event_name }}</div>
+              <div>📅 {{ reminder.event_date }} at {{ reminder.event_time }}</div>
+              {% if reminder.description %}
+                <div class="reminder-desc">{{ reminder.description }}</div>
+              {% endif %}
+            </div>
+            <a href="{% url 'delete_reminder' reminder.pk %}" class="delete-btn" onclick="return confirm('Delete this reminder?')">Delete</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    
+    {% if not due_reminders and not upcoming_reminders and not past_reminders %}
+      <p style="color: #666; font-style: italic;">No reminders yet. Add your first event above!</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</main>
+
+<!-- Popup Notifications for Due Reminders -->
+{% if due_reminders %}
+  {% for reminder in due_reminders %}
+    <div class="reminder-popup" id="popup-{{ reminder.pk }}">
+      <h3>🔔 Reminder Alert!</h3>
+      <p><strong>{{ reminder.event_name }}</strong></p>
+      <p>📅 {{ reminder.event_date }} at {{ reminder.event_time }}</p>
+      {% if reminder.description %}
+        <p>{{ reminder.description }}</p>
+      {% endif %}
+      <button class="reminder-popup-close" onclick="dismissPopup({{ reminder.pk }})">Dismiss</button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<script>
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  
+  // Set minimum date to today and validate time
+  document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('event_date');
+    const timeInput = document.getElementById('event_time');
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+    
+    // Validate on form submission
+    const form = dateInput.closest('form');
+    form.addEventListener('submit', function(e) {
+      const selectedDate = new Date(dateInput.value);
+      const selectedTime = timeInput.value;
+      const now = new Date();
+      const todayDate = now.toISOString().split('T')[0];
+      
+      // Check if date is in the past
+      if (dateInput.value < todayDate) {
+        e.preventDefault();
+        alert('Cannot set reminder for a past date!');
+        return false;
+      }
+      
+      // If date is today, check time
+      if (dateInput.value === todayDate) {
+        const currentTime = now.getHours().toString().padStart(2, '0') + ':' + 
+                           now.getMinutes().toString().padStart(2, '0');
+        if (selectedTime <= currentTime) {
+          e.preventDefault();
+          alert('Cannot set reminder for a past time! Please select a future time.');
+          return false;
+        }
+      }
+    });
+  });
+  
+  function toggleReminderForm() {
+    const form = document.getElementById('reminderForm');
+    form.classList.toggle('hidden');
+  }
+  
+  function dismissPopup(reminderId) {
+    const popup = document.getElementById('popup-' + reminderId);
+    if (popup) {
+      popup.style.animation = 'slideOut 0.5s ease-in';
+      setTimeout(() => {
+        popup.remove();
+      }, 500);
+      
+      // Send AJAX request to dismiss the reminder
+      fetch(`/staff/reminder/${reminderId}/dismiss/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Content-Type': 'application/json',
+        },
+      });
+    }
+  }
+  
+  // Auto-hide messages after 5 seconds
+  setTimeout(() => {
+    const messages = document.querySelectorAll('.messages');
+    messages.forEach(msg => {
+      msg.style.transition = 'opacity 0.5s';
+      msg.style.opacity = '0';
+      setTimeout(() => msg.remove(), 500);
+    });
+  }, 5000);
+</script>
+
+<style>
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  }
+</style>
+
+{% endblock %}

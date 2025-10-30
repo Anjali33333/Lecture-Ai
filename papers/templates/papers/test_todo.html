@@ -1,0 +1,156 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+
+<style>
+  .test-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    background: #1a1a1a;
+    border-radius: 10px;
+  }
+  
+  .test-section {
+    margin: 20px 0;
+    padding: 20px;
+    background: #0f0f10;
+    border: 1px solid #333;
+    border-radius: 8px;
+  }
+  
+  .success { color: #4CAF50; }
+  .error { color: #f44336; }
+  .warning { color: #ff9800; }
+  .info { color: #2196F3; }
+  
+  pre {
+    background: #000;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+    color: #0f0;
+  }
+  
+  button {
+    background: #e11d1d;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+  }
+  
+  button:hover {
+    background: #c51111;
+  }
+</style>
+
+<div class="test-container">
+  <h1>🔧 TODO List Diagnostic Page</h1>
+  <p>This page will help identify why the TODO list might not be working.</p>
+  
+  <div class="test-section">
+    <h2>1. User Information</h2>
+    <p><strong>Username:</strong> {{ request.user.username }}</p>
+    <p><strong>Email:</strong> {{ request.user.email }}</p>
+    <p><strong>Is Staff:</strong> {{ request.user.is_staff }}</p>
+    <p><strong>Is Superuser:</strong> {{ request.user.is_superuser }}</p>
+    <p class="{% if not request.user.is_staff %}success{% else %}warning{% endif %}">
+      {% if not request.user.is_staff %}
+        ✓ You are a TEACHER - TODO list should be visible
+      {% else %}
+        ⚠ You are an ADMIN - TODO list is hidden for admins
+      {% endif %}
+    </p>
+  </div>
+  
+  <div class="test-section">
+    <h2>2. Reminder Counts</h2>
+    <p><strong>Total Reminders:</strong> {{ total_reminders }}</p>
+    <p><strong>Due Reminders:</strong> {{ due_count }}</p>
+    <p><strong>Upcoming Reminders:</strong> {{ upcoming_count }}</p>
+    <p><strong>Past Reminders:</strong> {{ past_count }}</p>
+  </div>
+  
+  <div class="test-section">
+    <h2>3. Reminder Details</h2>
+    {% if due_reminders %}
+      <h3 class="success">✓ Due Reminders ({{ due_count }})</h3>
+      <pre>{{ due_reminders|pprint }}</pre>
+    {% else %}
+      <p class="info">No due reminders</p>
+    {% endif %}
+    
+    {% if upcoming_reminders %}
+      <h3 class="success">✓ Upcoming Reminders ({{ upcoming_count }})</h3>
+      <pre>{{ upcoming_reminders|pprint }}</pre>
+    {% else %}
+      <p class="info">No upcoming reminders</p>
+    {% endif %}
+    
+    {% if past_reminders %}
+      <h3 class="warning">Past Reminders ({{ past_count }})</h3>
+      <pre>{{ past_reminders|pprint }}</pre>
+    {% else %}
+      <p class="info">No past reminders</p>
+    {% endif %}
+  </div>
+  
+  <div class="test-section">
+    <h2>4. JavaScript Test</h2>
+    <button onclick="testToggle()">Test Toggle Function</button>
+    <button onclick="testAjax()">Test AJAX</button>
+    <div id="testResult" style="margin-top: 15px; padding: 10px; background: #000; border-radius: 5px; min-height: 50px;">
+      <p class="info">Click buttons above to test functionality</p>
+    </div>
+  </div>
+  
+  <div class="test-section">
+    <h2>5. Quick Actions</h2>
+    <a href="{% url 'admin_dashboard' %}" style="display: inline-block; background: #2196F3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin: 5px;">
+      Go to Dashboard
+    </a>
+    <a href="{% url 'home' %}" style="display: inline-block; background: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin: 5px;">
+      Go to Home
+    </a>
+  </div>
+</div>
+
+<script>
+  function testToggle() {
+    const result = document.getElementById('testResult');
+    result.innerHTML = '<p class="info">Testing toggle function...</p>';
+    
+    // Test if function exists
+    if (typeof toggleReminderForm === 'function') {
+      result.innerHTML = '<p class="success">✓ toggleReminderForm function exists!</p>';
+    } else {
+      result.innerHTML = '<p class="error">✗ toggleReminderForm function NOT FOUND!</p>';
+    }
+  }
+  
+  function testAjax() {
+    const result = document.getElementById('testResult');
+    result.innerHTML = '<p class="info">Testing AJAX...</p>';
+    
+    fetch('/staff/dashboard/', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+    .then(response => {
+      if (response.ok) {
+        result.innerHTML = '<p class="success">✓ AJAX request successful! (Status: ' + response.status + ')</p>';
+      } else {
+        result.innerHTML = '<p class="error">✗ AJAX request failed! (Status: ' + response.status + ')</p>';
+      }
+    })
+    .catch(error => {
+      result.innerHTML = '<p class="error">✗ AJAX error: ' + error.message + '</p>';
+    });
+  }
+</script>
+
+{% endblock %}

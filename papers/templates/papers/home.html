@@ -1,0 +1,290 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Question Paper Generator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'papers/css/styles.css' %}">
+  <style>
+    body {
+      background: var(--bg-primary) !important;
+      color: var(--text-primary) !important;
+    }
+    
+    main h1 {
+      color: var(--text-primary) !important;
+    }
+    
+    label, .muted {
+      color: var(--text-secondary) !important;
+    }
+    
+    textarea {
+      color: var(--text-primary) !important;
+      background: var(--bg-tertiary) !important;
+      border: 2px solid var(--border-color) !important;
+    }
+    
+    textarea::placeholder {
+      color: var(--text-muted) !important;
+    }
+    
+    #status {
+      color: var(--text-secondary) !important;
+    }
+
+    /* Event Reminders Corner Box */
+    .events-corner-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 280px;
+      max-height: 400px;
+      background: linear-gradient(135deg, #1a1a1a, #0f0f10);
+      border: 2px solid rgba(225, 29, 29, 0.4);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      z-index: 1000;
+      animation: slideInFromRight 0.5s ease-out;
+    }
+
+    @keyframes slideInFromRight {
+      from {
+        transform: translateX(320px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .events-header {
+      background: linear-gradient(135deg, #e11d1d, #c51111);
+      padding: 12px 15px;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .events-minimize {
+      background: transparent;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1.2rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      transition: background 0.2s ease;
+    }
+
+    .events-minimize:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .events-list {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .event-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid #e11d1d;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .event-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-left-color: #ff4444;
+    }
+
+    .event-item.due {
+      border-left-color: #ff9800;
+      background: rgba(255, 152, 0, 0.05);
+    }
+
+    .event-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+    }
+
+    .event-expire {
+      color: #ff9800;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .event-desc {
+      color: #aaa;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .events-empty {
+      padding: 30px 15px;
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    .events-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .events-list::-webkit-scrollbar-track {
+      background: #0f0f10;
+    }
+
+    .events-list::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 3px;
+    }
+
+    .events-list::-webkit-scrollbar-thumb:hover {
+      background: #444;
+    }
+
+    .events-corner-box.minimized {
+      width: 180px;
+      height: auto;
+    }
+
+    .events-corner-box.minimized .events-list {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .events-corner-box {
+        width: calc(100% - 40px);
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  {% include 'papers/navbar.html' %}
+
+  <!-- Event Reminders Corner Box -->
+  {% if user_reminders %}
+  <div class="events-corner-box" id="eventsBox">
+    <div class="events-header">
+      <span>📋 My Events</span>
+      <button class="events-minimize" onclick="toggleEventsBox()" title="Minimize">−</button>
+    </div>
+    <div class="events-list" id="eventsList">
+      {% for reminder in user_reminders %}
+        <div class="event-item {% if reminder.is_due and not reminder.is_past %}due{% endif %}" 
+             data-event-id="{{ reminder.id }}"
+             data-expire-date="{{ reminder.event_date|date:'Y-m-d' }}"
+             data-expire-time="{{ reminder.event_time|time:'H:i:s' }}">
+          <div class="event-name">{{ reminder.event_name }}</div>
+          {% if reminder.description %}
+            <div class="event-desc">{{ reminder.description }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <main>
+    <h1>Generate Question Paper</h1>
+    <div class="card small" style="max-width:880px;padding:18px;">
+      <label>Course Outcome (CO) - Define the learning outcomes for this assessment</label>
+      <textarea id="courseOutcome" placeholder="E.g., CO1: Understand basic concepts of data structures; CO2: Apply algorithms to solve problems..." rows="4"></textarea>
+      
+      <label style="margin-top:16px;">Prompt area (instructions for the question paper)</label>
+      <textarea id="prompt" placeholder="Describe number of bunches, questions per bunch, marks per question, difficulty, subject and any other instructions..." rows="8"></textarea>
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center;">
+        <button id="generateBtn">Generate</button>
+        <div id="status" class="muted"></div>
+      </div>
+    </div>
+  </main>
+  <script src="{% static 'papers/js/main.js' %}"></script>
+  <script>
+    function toggleEventsBox() {
+      const box = document.getElementById('eventsBox');
+      const btn = box.querySelector('.events-minimize');
+      box.classList.toggle('minimized');
+      btn.textContent = box.classList.contains('minimized') ? '+' : '−';
+    }
+
+    // Check for expired events every 30 seconds
+    function checkExpiredEvents() {
+      const eventsList = document.getElementById('eventsList');
+      if (!eventsList) return;
+
+      const now = new Date();
+      const eventItems = eventsList.querySelectorAll('.event-item');
+      let hasExpired = false;
+
+      eventItems.forEach(item => {
+        const expireDate = item.getAttribute('data-expire-date');
+        const expireTime = item.getAttribute('data-expire-time');
+        
+        if (expireDate && expireTime) {
+          const expireDateTime = new Date(expireDate + 'T' + expireTime);
+          
+          // If event time has passed, remove it
+          if (expireDateTime <= now) {
+            item.style.animation = 'fadeOut 0.5s ease-out';
+            setTimeout(() => {
+              item.remove();
+              hasExpired = true;
+              
+              // If no events left, hide the entire box
+              const remainingEvents = eventsList.querySelectorAll('.event-item');
+              if (remainingEvents.length === 0) {
+                const eventsBox = document.getElementById('eventsBox');
+                if (eventsBox) {
+                  eventsBox.style.animation = 'fadeOut 0.5s ease-out';
+                  setTimeout(() => eventsBox.remove(), 500);
+                }
+              }
+            }, 500);
+          }
+        }
+      });
+    }
+
+    // Add fade out animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(100px);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Check immediately on page load
+    checkExpiredEvents();
+
+    // Then check every 30 seconds
+    setInterval(checkExpiredEvents, 30000);
+  </script>
+</body>
+</html>

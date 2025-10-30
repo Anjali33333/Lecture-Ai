@@ -1,0 +1,158 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+
+<div style="padding: 40px; max-width: 900px; margin: 0 auto;">
+  <h1 style="color: white; margin-bottom: 30px;">🧪 Reminder System Test</h1>
+  
+  <!-- Manual Test Button -->
+  <div style="background: var(--bg-secondary); padding: 30px; border-radius: 16px; margin-bottom: 30px;">
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Manual Popup Test</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+      Click this button to manually trigger a test popup (this tests if the popup HTML/CSS/JS works):
+    </p>
+    <button onclick="testPopup()" style="padding: 12px 24px; background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark)); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">
+      🔔 Show Test Popup
+    </button>
+  </div>
+
+  <!-- Context Debug Info -->
+  <div style="background: var(--bg-secondary); padding: 30px; border-radius: 16px; margin-bottom: 30px;">
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Context Variables</h2>
+    <div style="font-family: monospace; color: white;">
+      <p>✓ user.is_authenticated = <strong style="color: {{ user.is_authenticated|yesno:'#4CAF50,#ff6666' }}">{{ user.is_authenticated }}</strong></p>
+      <p>✓ user.is_staff = <strong style="color: {{ user.is_staff|yesno:'#ff6666,#4CAF50' }}">{{ user.is_staff }}</strong></p>
+      <p>✓ user.username = <strong style="color: var(--accent-red)">{{ user.username }}</strong></p>
+      <p>✓ due_reminders_count = <strong style="color: var(--accent-red)">{{ due_reminders_count }}</strong></p>
+      <p>✓ due_reminders length = <strong style="color: var(--accent-red)">{{ due_reminders|length }}</strong></p>
+    </div>
+  </div>
+
+  <!-- Condition Check -->
+  <div style="background: var(--bg-secondary); padding: 30px; border-radius: 16px; margin-bottom: 30px;">
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Popup Condition Check</h2>
+    <p style="color: white; margin-bottom: 15px;">
+      Condition: <code style="background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">user.is_authenticated AND NOT user.is_staff AND due_reminders</code>
+    </p>
+    <p style="color: white; margin-bottom: 15px;">
+      Result: <code style="background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">
+        {{ user.is_authenticated }} AND NOT {{ user.is_staff }} AND {{ due_reminders|length }} > 0
+      </code>
+    </p>
+    {% if user.is_authenticated and not user.is_staff and due_reminders %}
+      <div style="background: rgba(76, 175, 80, 0.2); border: 2px solid #4CAF50; padding: 20px; border-radius: 10px;">
+        <p style="color: #4CAF50; font-size: 1.2rem; font-weight: bold; margin: 0;">
+          ✅ ALL CONDITIONS MET - Popup should be rendered!
+        </p>
+      </div>
+    {% else %}
+      <div style="background: rgba(255, 102, 102, 0.2); border: 2px solid #ff6666; padding: 20px; border-radius: 10px;">
+        <p style="color: #ff6666; font-size: 1.2rem; font-weight: bold; margin-bottom: 15px;">
+          ❌ CONDITIONS NOT MET
+        </p>
+        {% if not user.is_authenticated %}
+          <p style="color: #ffa500;">⚠️ User not authenticated</p>
+        {% endif %}
+        {% if user.is_staff %}
+          <p style="color: #ffa500;">⚠️ User is staff (popups disabled for admins)</p>
+        {% endif %}
+        {% if not due_reminders %}
+          <p style="color: #ffa500;">⚠️ No due reminders found</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Due Reminders List -->
+  <div style="background: var(--bg-secondary); padding: 30px; border-radius: 16px; margin-bottom: 30px;">
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Due Reminders ({{ due_reminders|length }})</h2>
+    {% if due_reminders %}
+      {% for reminder in due_reminders %}
+        <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid var(--accent-red);">
+          <p style="color: white; margin: 5px 0;"><strong>ID:</strong> {{ reminder.pk }}</p>
+          <p style="color: white; margin: 5px 0;"><strong>Event:</strong> {{ reminder.event_name }}</p>
+          <p style="color: white; margin: 5px 0;"><strong>Date:</strong> {{ reminder.event_date|date:"F d, Y" }}</p>
+          <p style="color: white; margin: 5px 0;"><strong>Time:</strong> {{ reminder.event_time|time:"g:i A" }}</p>
+          <p style="color: white; margin: 5px 0;"><strong>Dismissed:</strong> {{ reminder.is_dismissed }}</p>
+          {% if reminder.description %}
+            <p style="color: var(--text-secondary); margin: 5px 0;"><strong>Description:</strong> {{ reminder.description }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color: #ff6666;">No due reminders to display</p>
+    {% endif %}
+  </div>
+
+  <!-- Popup Element Check -->
+  <div style="background: var(--bg-secondary); padding: 30px; border-radius: 16px;">
+    <h2 style="color: var(--accent-red); margin-bottom: 20px;">Popup Elements in DOM</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+      Check if popup elements are rendered in the page:
+    </p>
+    <button onclick="checkPopupElements()" style="padding: 12px 24px; background: var(--bg-tertiary); color: white; border: 2px solid var(--border-color); border-radius: 10px; cursor: pointer; font-weight: 600;">
+      🔍 Check DOM for Popups
+    </button>
+    <div id="domCheckResult" style="margin-top: 20px; padding: 20px; background: var(--bg-tertiary); border-radius: 10px; display: none;">
+      <p id="domCheckText" style="color: white; margin: 0;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Manual Test Popup -->
+<div class="reminder-popup-overlay" id="testPopup">
+  <div class="reminder-popup">
+    <div class="reminder-popup-badge">!</div>
+    <div class="reminder-popup-icon">🔔</div>
+    <h2 class="reminder-popup-title">Test Popup!</h2>
+    <div class="reminder-popup-event">This is a manual test popup</div>
+    <div class="reminder-popup-details">
+      If you can see this, the popup CSS and HTML are working correctly!
+    </div>
+    <button class="reminder-popup-close" onclick="closeTestPopup()">
+      ✓ Close Test Popup
+    </button>
+  </div>
+</div>
+
+<script>
+  function testPopup() {
+    document.getElementById('testPopup').classList.add('active');
+  }
+
+  function closeTestPopup() {
+    document.getElementById('testPopup').classList.remove('active');
+  }
+
+  function checkPopupElements() {
+    const popups = document.querySelectorAll('.reminder-popup-overlay');
+    const resultDiv = document.getElementById('domCheckResult');
+    const resultText = document.getElementById('domCheckText');
+    
+    resultDiv.style.display = 'block';
+    
+    if (popups.length === 0) {
+      resultText.innerHTML = '❌ No popup elements found in DOM<br>This means the template condition is not rendering the popups.';
+      resultText.style.color = '#ff6666';
+    } else {
+      let info = `✅ Found ${popups.length} popup element(s) in DOM:<br>`;
+      popups.forEach((popup, index) => {
+        const id = popup.id;
+        const isActive = popup.classList.contains('active');
+        const display = window.getComputedStyle(popup).display;
+        info += `<br>Popup ${index + 1}:<br>`;
+        info += `  - ID: ${id}<br>`;
+        info += `  - Has 'active' class: ${isActive}<br>`;
+        info += `  - CSS display: ${display}<br>`;
+      });
+      resultText.innerHTML = info;
+      resultText.style.color = '#4CAF50';
+    }
+  }
+
+  // Auto-check on page load
+  window.addEventListener('load', function() {
+    setTimeout(checkPopupElements, 1000);
+  });
+</script>
+
+{% endblock %}

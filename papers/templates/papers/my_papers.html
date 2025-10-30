@@ -1,0 +1,24 @@
+{% extends 'papers/base.html' %}
+{% load static %}
+{% block content %}
+  <main class="card large">
+    <h1>My Question Papers</h1>
+    {% if papers %}
+      <ul class="my-papers-list">
+        {% for paper in papers %}
+          <li>
+            <div class="paper-meta muted">
+              <span class="paper-date">{{ paper.created_at|date:"Y-m-d H:i" }}</span>
+            </div>
+            <div class="paper-actions">
+              <a href="{% url 'view_paper' paper.pk %}" class="navbar-link">View</a>
+              <a href="{% url 'download_pdf' paper.pk %}" class="navbar-link">Download PDF</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">You have not generated any question papers yet.</p>
+    {% endif %}
+  </main>
+{% endblock %}

@@ -1,0 +1,330 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-left">
+      <a href="{% url 'landing' %}" class="navbar-brand">
+        <span class="brand-icon">🎓</span>
+        <span class="brand-text">Lecture AI</span>
+      </a>
+    </div>
+    <div class="navbar-right">
+      {% if user.is_authenticated %}
+        {% if not user.is_staff %}
+          <a href="{% url 'home' %}" class="nav-link" data-page="home">
+            <span class="nav-icon"></span>
+            <span>Question</span>
+          </a>
+          <a href="{% url 'ppt_modern' %}" class="nav-link" data-page="ppt">
+            <span class="nav-icon">📊</span>
+            <span>PPT</span>
+          </a>
+          <a href="{% url 'task_generator' %}" class="nav-link" data-page="tasks">
+            <span class="nav-icon">📝</span>
+            <span>Tasks</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}" class="nav-link" data-page="todo" id="todoNavBtn" onclick="scrollToTodoList(event)">
+            <span class="nav-icon">📋</span>
+            <span>TODO</span>
+            {% if due_reminders_count > 0 %}
+              <span class="notification-badge">{{ due_reminders_count }}</span>
+            {% endif %}
+          </a>
+          <a href="{% url 'profile_view' %}" class="nav-link" data-page="profile">
+            <span class="nav-icon">👤</span>
+            <span>Profile</span>
+          </a>
+        {% else %}
+          <a href="{% url 'admin_dashboard' %}" class="nav-link">
+            <span class="nav-icon">⚡</span>
+            <span>Admin Dashboard</span>
+          </a>
+        {% endif %}
+        <div class="nav-user">
+          <span class="user-greeting">Hi, <strong>{{ user.username }}</strong></span>
+        </div>
+        <a href="{% url 'logout' %}" class="nav-link nav-link-logout">
+          <span class="nav-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link">Login</a>
+        <a href="{% url 'register' %}" class="btn-nav-cta">Sign Up</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .navbar {
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  }
+  
+  .navbar-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+  }
+  
+  .navbar-left, .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    transition: all 0.3s ease;
+    padding: 8px 16px;
+    border-radius: 12px;
+  }
+  
+  .brand-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 64, 0.5));
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  .brand-text {
+    background: linear-gradient(135deg, #ffffff 0%, #ff0040 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+  }
+  
+  .navbar-brand:hover {
+    transform: translateY(-2px);
+  }
+  
+  .navbar-brand:hover .brand-icon {
+    transform: scale(1.1) rotate(5deg);
+  }
+  
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    color: #b0b0b0;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .nav-icon {
+    font-size: 1.1rem;
+    transition: transform 0.3s ease;
+  }
+  
+  .nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 0, 64, 0.1), rgba(255, 51, 102, 0.05));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 10px;
+  }
+  
+  .nav-link:hover {
+    color: white;
+    transform: translateY(-2px);
+  }
+  
+  .nav-link:hover::before {
+    opacity: 1;
+  }
+  
+  .nav-link:hover .nav-icon {
+    transform: scale(1.2);
+  }
+  
+  /* Active page styling */
+  .nav-link.active {
+    background: linear-gradient(135deg, rgba(255, 0, 64, 0.15), rgba(255, 51, 102, 0.1));
+    color: white;
+    border: 1px solid rgba(255, 0, 64, 0.3);
+    box-shadow: 0 4px 20px rgba(255, 0, 64, 0.4);
+    position: relative;
+  }
+  
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #ff0040, transparent);
+    border-radius: 3px 3px 0 0;
+    animation: glow-line 2s ease-in-out infinite;
+  }
+  
+  @keyframes glow-line {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; box-shadow: 0 0 10px #ff0040; }
+  }
+  
+  .nav-link.active .nav-icon {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.6));
+  }
+  
+  .notification-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: linear-gradient(135deg, #ff0040, #ff3366);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(255, 0, 64, 0.6);
+    animation: pulse-badge 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse-badge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  
+  .nav-link-logout {
+    color: #ff4444;
+  }
+  
+  .nav-link-logout:hover {
+    background: rgba(255, 68, 68, 0.1);
+    color: #ff6666;
+    border: 1px solid rgba(255, 68, 68, 0.2);
+  }
+  
+  .nav-user {
+    padding: 10px 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-left: 10px;
+  }
+  
+  .user-greeting {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+  
+  .user-greeting strong {
+    color: var(--accent-red);
+    font-weight: 600;
+  }
+  
+  .btn-nav-cta {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #ff0040, #cc0033);
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 0, 64, 0.4);
+  }
+  
+  .btn-nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(255, 0, 64, 0.6);
+  }
+  
+  @media (max-width: 768px) {
+    .navbar-container {
+      padding: 0 15px;
+      height: auto;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 15px;
+      padding-bottom: 15px;
+    }
+    
+    .navbar-right {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-link span:not(.nav-icon):not(.notification-badge) {
+      display: none;
+    }
+    
+    .nav-user {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Highlight active page
+  document.addEventListener('DOMContentLoaded', function() {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-link[data-page]');
+    
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      
+      // Check if current path matches the link
+      if (currentPath === href || 
+          (currentPath.includes('/home') && link.dataset.page === 'home') ||
+          (currentPath.includes('/ppt') && link.dataset.page === 'ppt') ||
+          (currentPath.includes('/task') && link.dataset.page === 'tasks') ||
+          (currentPath.includes('/staff/dashboard') && link.dataset.page === 'todo') ||
+          (currentPath.includes('/profile') && link.dataset.page === 'profile')) {
+        link.classList.add('active');
+      }
+    });
+  });
+  
+  function scrollToTodoList(event) {
+    if (window.location.pathname === '/staff/dashboard/') {
+      event.preventDefault();
+      const todoSection = document.querySelector('.reminder-section');
+      if (todoSection) {
+        todoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        todoSection.style.transition = 'all 0.3s';
+        todoSection.style.transform = 'scale(1.02)';
+        setTimeout(() => {
+          todoSection.style.transform = 'scale(1)';
+        }, 300);
+      }
+    }
+  }
+</script>

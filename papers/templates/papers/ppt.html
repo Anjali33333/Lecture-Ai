@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Slide Deck Generator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'papers/css/styles.css' %}">
+  <style>
+    body {
+      background: var(--bg-primary) !important;
+    }
+  </style>
+</head>
+<body>
+  {% include 'papers/navbar.html' %}
+  <main>
+    <h1>Generate Slide Deck (PPT)</h1>
+    <div class="card small" style="max-width:880px;padding:18px;">
+      <label class="muted">Prompt area (describe the topic, number of slides, key points per slide, style)</label>
+      <textarea id="ppt_prompt" placeholder="E.g., Create 10 slides on neural networks: overview, perceptron, backpropagation, CNNs, applications..." rows="8"></textarea>
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center;">
+        <button id="generatePptBtn">Preview</button>
+        <button id="downloadPptBtn">Generate & Download PPTX</button>
+        <div id="pptStatus" class="muted"></div>
+      </div>
+    </div>
+  </main>
+  <script src="{% static 'papers/js/ppt.js' %}"></script>
+</body>
+</html>

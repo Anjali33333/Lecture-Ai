@@ -1,0 +1,602 @@
+{% extends 'papers/base.html' %}
+{% block content %}
+
+<style>
+  .task-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .task-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .task-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    background: linear-gradient(135deg, #ffffff 0%, #ff0040 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .task-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .task-form-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--accent-red);
+    background: var(--bg-secondary);
+    box-shadow: 0 0 0 4px rgba(255, 0, 64, 0.1);
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px rgba(255, 0, 64, 0.4);
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .generate-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 0, 64, 0.6);
+  }
+
+  .generate-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .error-message {
+    display: none;
+    background-color: rgba(255, 0, 0, 0.1);
+    border: 2px solid rgba(255, 0, 0, 0.2);
+    border-left: 4px solid #ff0040;
+    color: var(--text-primary);
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+
+  .loading-spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .output-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    display: none;
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  .output-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 0, 64, 0.1);
+    border-color: var(--accent-red);
+    color: var(--accent-red);
+  }
+
+  .edit-hint {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .tasks-content {
+    background: var(--bg-primary);
+    border: 2px solid var(--border-color);
+    border-left: 4px solid var(--accent-red);
+    border-radius: 10px;
+    padding: 20px;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.8;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    min-height: 300px;
+    width: 100%;
+    resize: vertical;
+    outline: none;
+    transition: all 0.3s ease;
+  }
+
+  .tasks-content:focus {
+    border-color: var(--accent-red);
+    box-shadow: 0 0 0 4px rgba(255, 0, 64, 0.1);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .download-btn {
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 0, 64, 0.4);
+  }
+
+  .download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(255, 0, 64, 0.6);
+  }
+
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+  }
+
+  .error-message {
+    background: rgba(255, 0, 64, 0.1);
+    border: 1px solid rgba(255, 0, 64, 0.3);
+    color: #ffcfcf;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: none;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .success-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(46, 125, 50, 0.15);
+    border: 1px solid rgba(46, 125, 50, 0.3);
+    border-radius: 20px;
+    color: #4CAF50;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+
+    .task-title {
+      font-size: 2rem;
+    }
+
+    .task-form-card,
+    .output-card {
+      padding: 25px;
+    }
+  }
+</style>
+
+<div class="task-container">
+  <div class="task-header">
+    <h1 class="task-title">📝 Question Tasks</h1>
+    <p class="task-subtitle">Generate educational tasks for your students using AI - Edit and download as PDF</p>
+  </div>
+
+  <div class="task-form-card">
+    <form id="taskForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="subject">📚 Subject Name</label>
+          <input 
+            type="text" 
+            id="subject" 
+            name="subject" 
+            placeholder="e.g., Mathematics, Physics, Programming"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="topic">📖 Topic Name</label>
+          <input 
+            type="text" 
+            id="topic" 
+            name="topic" 
+            placeholder="e.g., Linear Algebra, Thermodynamics"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="num_tasks">🔢 Number of Tasks</label>
+          <input 
+            type="number" 
+            id="num_tasks" 
+            name="num_tasks" 
+            min="1" 
+            max="20" 
+            value="5"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="difficulty">⚡ Difficulty Level</label>
+          <select id="difficulty" name="difficulty">
+            <option value="easy">Easy - Beginner Friendly</option>
+            <option value="medium" selected>Medium - Intermediate</option>
+            <option value="hard">Hard - Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="error-message" id="errorMessage"></div>
+
+      <button type="submit" class="generate-btn" id="generateBtn">
+        <span id="btnText">✨ Generate Tasks</span>
+        <div class="loading-spinner" id="loadingSpinner"></div>
+      </button>
+    </form>
+  </div>
+
+  <div class="output-card" id="outputCard">
+    <div class="success-badge">
+      <span>✅</span>
+      <span>Tasks Generated Successfully!</span>
+    </div>
+    
+    <div class="output-header">
+      <h2 class="output-title">Generated Tasks</h2>
+    </div>
+    
+    <textarea class="tasks-content" id="tasksContent" placeholder="Your generated questions will appear here..."></textarea>
+    <p class="edit-hint">💡 Tip: You can edit the questions above before downloading</p>
+    
+    <div class="action-buttons">
+      <button class="action-btn download-btn" id="downloadBtn">📄 Download PDF</button>
+      <button class="action-btn copy-btn" id="copyBtn">📋 Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('taskForm');
+  const generateBtn = document.getElementById('generateBtn');
+  const btnText = document.getElementById('btnText');
+  const loadingSpinner = document.getElementById('loadingSpinner');
+  const outputCard = document.getElementById('outputCard');
+  const tasksContent = document.getElementById('tasksContent');
+  const errorMessage = document.getElementById('errorMessage');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  // Store form data for PDF download
+  let currentSubject = '';
+  let currentTopic = '';
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Get form values
+    const subject = document.getElementById('subject').value.trim();
+    const topic = document.getElementById('topic').value.trim();
+    const num_tasks = parseInt(document.getElementById('num_tasks').value);
+    const difficulty = document.getElementById('difficulty').value;
+
+    // Store for PDF download
+    currentSubject = subject;
+    currentTopic = topic;
+
+    // Validation
+    if (!subject || !topic) {
+      showError('Please fill in all required fields');
+      return;
+    }
+
+    if (num_tasks < 1 || num_tasks > 20) {
+      showError('Number of questions must be between 1 and 20');
+      return;
+    }
+
+    // Hide previous output and errors
+    outputCard.style.display = 'none';
+    errorMessage.style.display = 'none';
+
+    // Show loading state
+    generateBtn.disabled = true;
+    btnText.textContent = 'Generating Questions...';
+    loadingSpinner.style.display = 'block';
+
+    try {
+      const response = await fetch('/generate_tasks/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          subject: subject,
+          topic: topic,
+          num_tasks: num_tasks,
+          difficulty: difficulty
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.content) {
+        // Display generated questions in textarea (editable)
+        tasksContent.value = data.content;
+        outputCard.style.display = 'block';
+        
+        // Scroll to output
+        outputCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        // Show detailed error message if available
+        const errorDetails = data.details ? `\n\n${data.details}` : '';
+        let errorMessage = data.error || 'Failed to generate questions.';
+        
+        if (response.status === 503) {
+          errorMessage = '🔌 Service Temporarily Unavailable' + errorDetails;
+        } else if (response.status === 504) {
+          errorMessage = '⏱️ Request Timeout' + errorDetails;
+        } else if (!navigator.onLine) {
+          errorMessage = '📡 No Internet Connection\nPlease check your network connection and try again.';
+        }
+        
+        showError(errorMessage);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      if (!navigator.onLine) {
+        showError('📡 No Internet Connection\nPlease check your network connection and try again.');
+      } else {
+        showError('⚠️ Network Error\nUnable to connect to the server. Please try again in a few minutes.');
+      }
+    } finally {
+      // Reset button state
+      generateBtn.disabled = false;
+      btnText.textContent = '✨ Generate Questions';
+      loadingSpinner.style.display = 'none';
+    }
+  });
+
+  // Download PDF functionality
+  downloadBtn.addEventListener('click', async function() {
+    const content = tasksContent.value.trim();
+    
+    if (!content) {
+      showError('No content to download');
+      return;
+    }
+
+    // Show loading state
+    const originalText = downloadBtn.innerHTML;
+    downloadBtn.innerHTML = '⏳ Generating PDF...';
+    downloadBtn.disabled = true;
+
+    try {
+      const response = await fetch('/download_tasks_pdf/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          content: content,
+          subject: currentSubject,
+          topic: currentTopic
+        })
+      });
+
+      if (response.ok) {
+        // Download the PDF
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Questions_${currentSubject}_${currentTopic}.pdf`.replace(/\s+/g, '_');
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        // Success feedback
+        downloadBtn.innerHTML = '✅ Downloaded!';
+        downloadBtn.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+        
+        setTimeout(() => {
+          downloadBtn.innerHTML = originalText;
+          downloadBtn.style.background = '';
+        }, 2000);
+      } else {
+        const data = await response.json();
+        showError(data.error || 'Failed to generate PDF');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showError('Failed to download PDF. Please try again.');
+    } finally {
+      downloadBtn.disabled = false;
+      if (downloadBtn.innerHTML === '⏳ Generating PDF...') {
+        downloadBtn.innerHTML = originalText;
+      }
+    }
+  });
+
+  // Copy to clipboard functionality
+  // Error display function
+  function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.style.display = 'block';
+    errorMessage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  copyBtn.addEventListener('click', function() {
+    const text = tasksContent.value;
+    
+    if (!text) {
+      showError('No content to copy');
+      return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = copyBtn.innerHTML;
+      copyBtn.innerHTML = '✅ Copied!';
+      copyBtn.style.background = 'rgba(46, 125, 50, 0.2)';
+      copyBtn.style.borderColor = '#4CAF50';
+      copyBtn.style.color = '#4CAF50';
+      
+      setTimeout(() => {
+        copyBtn.innerHTML = originalText;
+        copyBtn.style.background = '';
+        copyBtn.style.borderColor = '';
+        copyBtn.style.color = '';
+      }, 2000);
+    }).catch(err => {
+      console.error('Failed to copy:', err);
+      showError('Failed to copy to clipboard');
+    });
+  });
+
+  function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.style.display = 'block';
+    errorMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    
+    setTimeout(() => {
+      errorMessage.style.display = 'none';
+    }, 5000);
+  }
+
+  // Input validation
+  document.getElementById('num_tasks').addEventListener('input', function() {
+    if (this.value > 20) this.value = 20;
+    if (this.value < 1) this.value = 1;
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="{% static 'papers/css/styles.css' %}">
+  <title>Question Paper</title>
+</head>
+<body>
+  <main>
+    <h1>Question Paper</h1>
+    <pre id="paperContent">{{ content|escape }}</pre>
+  </main>
+</body>
+</html>
